@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>elAmreke</title>
+    <!-- Google Fonts: Cinzel (Luxury Display), Inter (Clean UI), Cairo (Arabic Subtitles) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: '#070709',
+                        charcoal: '#101014',
+                        gold: '#d4af37',
+                        'gold-light': '#f3d375',
+                        'gold-dark': '#9a7a1c',
+                        ivory: '#f8f8f8',
+                    },
+                    fontFamily: {
+                        display: ['Cinzel', 'Georgia', 'serif'],
+                        sans: ['Inter', 'Cairo', 'sans-serif'],
+                        arabic: ['Cairo', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            background-color: #070709;
+            color: #f8f8f8;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -10%, rgba(212, 175, 55, 0.14), transparent 70%),
+                radial-gradient(circle at 15% 85%, rgba(243, 211, 117, 0.05), transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(212, 175, 55, 0.06), transparent 45%);
+        }
+
+        #bgParticles {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .portal-card {
+            position: relative;
+            background: linear-gradient(145deg, rgba(16, 16, 20, 0.88) 0%, rgba(10, 10, 13, 0.94) 100%);
+            border: 1px solid rgba(212, 175, 55, 0.18);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.35s ease,
+                        box-shadow 0.35s ease;
+            overflow: hidden;
+        }
+        .portal-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                420px circle at var(--mx, 50%) var(--my, 50%),
+                rgba(243, 211, 117, 0.14),
+                transparent 45%
+            );
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+        }
+        .portal-card:hover {
+            transform: translateY(-6px) scale(1.01);
+            border-color: rgba(243, 211, 117, 0.65);
+            box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.95),
+                        0 0 32px rgba(212, 175, 55, 0.16);
+        }
+        .portal-card:hover::before { opacity: 1; }
+        .portal-card:hover .portal-arrow { transform: translate(4px, -4px); color: #f3d375; }
+        .portal-card:hover .portal-icon-box {
+            border-color: rgba(243, 211, 117, 0.7);
+            background: rgba(212, 175, 55, 0.16);
+            box-shadow: 0 0 22px rgba(212, 175, 55, 0.28);
+        }
+
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #f3d375 0%, #d4af37 50%, #aa8520 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .edit-link-btn {
+            opacity: 0.45;
+            transition: opacity 0.2s ease, color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+        .portal-card:hover .edit-link-btn,
+        .edit-link-btn:focus { opacity: 1; }
+        .edit-link-btn:hover {
+            color: #f3d375;
+            border-color: rgba(243, 211, 117, 0.6);
+            background: rgba(212, 175, 55, 0.14);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold selection:text-obsidian flex flex-col justify-between">
+    <canvas id="bgParticles"></canvas>
+
+    <header class="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-4 flex items-center justify-between gap-4">
+        <a href="#" class="flex items-center gap-3 group">
+            <div class="w-10 h-10 rounded-xl border border-gold/45 bg-charcoal/90 flex items-center justify-center shadow-lg shadow-gold/10 group-hover:border-gold-light transition">
+                <svg class="w-5 h-5 text-gold" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2L3 20h4.2l1.7-3.6h6.2L16.8 20H21L12 2zm0 6.2L14 13h-4l2-4.8z"/>
+                </svg>
+            </div>
+            <div>
+                <span class="font-display text-base sm:text-xl font-bold tracking-[0.16em] text-ivory block leading-none">
+                    elAmreke
+                </span>
+                <span class="text-[10px] tracking-[0.26em] text-neutral-400 uppercase block mt-1">
+                    elAmreke
+                </span>
+            </div>
+        </a>
+
+        <div class="flex flex-col items-end px-4 py-2 rounded-2xl border border-gold/20 bg-charcoal/70 backdrop-blur-md">
+            <span id="liveClock" class="font-mono text-xs sm:text-sm font-semibold tracking-widest text-gold-light">00:00:00</span>
+            <span id="liveDate" class="text-[10px] tracking-wider text-neutral-400 uppercase mt-0.5">-- --- ----</span>
+        </div>
+    </header>
+
+    <main class="relative z-10 w-full max-w-5xl mx-auto px-5 sm:px-8 py-8 sm:py-10 flex-1 flex flex-col justify-center">
+        <div class="text-center mb-10 sm:mb-12">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-gold/30 bg-gold/5 text-gold-light text-[11px] tracking-[0.24em] uppercase mb-4">
+                <span class="w-1.5 h-1.5 rounded-full bg-gold animate-pulse"></span>
+                elAmreke &nbsp;|&nbsp; ٤ بوابات رئيسية
+            </div>
+            <h1 class="font-display text-3xl sm:text-5xl lg:text-[52px] font-bold tracking-[0.07em] text-ivory leading-tight">
+                <span class="gold-gradient-text">elAmreke</span>
+            </h1>
+            <p class="font-arabic text-sm sm:text-base text-neutral-400 mt-3 tracking-wide">
+                بوابة elAmreke — اختر وجهتك
+            </p>
+        </div>
+
+        <div id="portalGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6"></div>
+    </main>
+
+    <footer class="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] tracking-[0.18em] text-neutral-500 uppercase">
+        <span>&copy; <span id="year"></span> elAmreke</span>
+        <span class="font-arabic normal-case tracking-normal text-neutral-400">اضغط على أيقونة التعديل لتعيين رابط كل بوابة</span>
+        <span>elAmreke</span>
+    </footer>
+
+    <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="w-full max-w-md rounded-3xl bg-charcoal border border-gold/40 p-6 sm:p-7 shadow-2xl relative">
+            <button id="closeModalBtn" type="button" aria-label="Close modal"
+                    class="absolute top-4 right-4 w-8 h-8 rounded-full border border-white/10 text-neutral-400 hover:text-ivory hover:border-gold/50 transition flex items-center justify-center">
+                ✕
+            </button>
+            <span class="text-gold text-[10px] tracking-[0.28em] uppercase font-semibold">Configure Gateway</span>
+            <h2 id="modalPortalTitle" class="font-display text-2xl font-bold text-ivory mt-1">PORTAL</h2>
+            <p id="modalPortalArabic" class="font-arabic text-xs text-neutral-400 mt-0.5 mb-5">إعداد رابط البوابة</p>
+            <form id="editForm" class="space-y-4">
+                <div>
+                    <label for="portalUrlInput" class="block text-xs tracking-wider uppercase text-neutral-300 mb-2">
+                        Destination URL &nbsp;|&nbsp; <span class="font-arabic normal-case">الرابط</span>
+                    </label>
+                    <input id="portalUrlInput" type="url" placeholder="https://your-site.com"
+                           class="w-full px-4 py-3 rounded-xl bg-obsidian border border-gold/25 text-ivory text-sm placeholder-neutral-500 focus:outline-none focus:border-gold transition">
+                    <p class="text-[11px] text-neutral-500 mt-2">
+                        Paste any valid URL (starting with <code class="text-gold-light">https://</code>) and it will be saved in your browser.
+                    </p>
+                </div>
+                <div class="flex items-center gap-3 pt-2">
+                    <button type="submit"
+                            class="flex-1 py-3 rounded-xl bg-gradient-to-r from-gold-dark via-gold to-gold-light text-obsidian font-semibold text-sm tracking-wide hover:brightness-110 transition">
+                        Save Link | حفظ
+                    </button>
+                    <button id="resetUrlBtn" type="button"
+                            class="px-4 py-3 rounded-xl border border-white/15 text-neutral-300 hover:border-red-400/60 hover:text-red-300 text-xs font-medium transition">
+                        Reset
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden max-w-[90vw] px-5 py-3 rounded-full bg-charcoal border border-gold/50 text-ivory text-xs sm:text-sm font-medium shadow-2xl shadow-black/80 flex items-center gap-2.5">
+        <span id="toastDot" class="w-2 h-2 rounded-full bg-gold shrink-0"></span>
+        <span id="toastText"></span>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'elAmreke';
+        const AI_PAGE_URL = './ai.html';
+
+        const DEFAULT_PORTALS = [
+            {
+                id: 'games',
+                title: 'GAMES',
+                arabic: 'قسم الألعاب',
+                tag: 'ARCADE & PC',
+                url: './games.html',
+                icon: `<svg class="w-7 h-7 text-gold" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <rect x="2" y="6" width="20" height="12" rx="4"/>
+                    <path d="M6 12h4M8 10v4"/>
+                    <circle cx="15.5" cy="11" r="1" fill="currentColor" stroke="none"/>
+                    <circle cx="17.5" cy="13.5" r="1" fill="currentColor" stroke="none"/>
+                </svg>`
+            },
+            {
+                id: 'transfer',
+                title: 'FILE TRANSFER',
+                arabic: 'نقل الملفات',
+                tag: 'CLOUD & SHARE',
+                url: './transfer.html',
+                icon: `<svg class="w-7 h-7 text-gold" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9"/>
+                    <path d="M12 13v8m0-8l-3 3m3-3l3 3"/>
+                </svg>`
+            },
+            {
+                id: 'ai',
+                title: 'US AI',
+                arabic: 'الذكاء الاصطناعي الأمريكي',
+                tag: 'NEURAL TOOLS',
+                url: AI_PAGE_URL,
+                icon: `<svg class="w-7 h-7 text-gold" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/>
+                    <path d="M19 3v3m-1.5-1.5h3"/>
+                </svg>`
+            },
+            {
+                id: 'code',
+                title: 'CODE VAULT',
+                arabic: 'تخزين الأكواد',
+                tag: 'SNIPPETS & DEV',
+                url: './vault.html',
+                icon: `<svg class="w-7 h-7 text-gold" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <path d="M8 9l-4 3 4 3"/>
+                    <path d="M16 9l4 3-4 3"/>
+                    <path d="M14 5l-4 14"/>
+                </svg>`
+            }
+        ];
+
+        function loadSavedUrls() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+            catch { return {}; }
+        }
+        function saveUrls(map) {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(map)); }
+            catch { showToast('Storage unavailable in this browser mode.', true); }
+        }
+
+        let savedUrls = loadSavedUrls();
+        let activePortalId = null;
+
+        function renderPortals() {
+            const grid = document.getElementById('portalGrid');
+            grid.innerHTML = DEFAULT_PORTALS.map(portal => {
+                const realUrl = (savedUrls[portal.id] || portal.url || '').trim();
+                const isConfigured = Boolean(realUrl);
+                const statusBadge = isConfigured
+                    ? `<span class="inline-flex items-center gap-1.5 text-[10px] tracking-[0.2em] uppercase text-emerald-400">
+                           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> LINKED
+                       </span>`
+                    : `<span class="inline-flex items-center gap-1.5 text-[10px] tracking-[0.2em] uppercase text-neutral-500">
+                           <span class="w-1.5 h-1.5 rounded-full bg-gold/60"></span> READY
+                       </span>`;
+
+                return `
+                    <div class="portal-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between min-h-[210px] sm:min-h-[230px] cursor-pointer group"
+                         data-id="${portal.id}"
+                         data-url="${realUrl}"
+                         role="link"
+                         tabindex="0"
+                         aria-label="${portal.title} - ${portal.arabic}">
+                        <div class="relative z-10 flex items-center justify-between gap-2">
+                            <span class="px-3 py-1 rounded-full border border-gold/25 bg-gold/5 text-gold-light text-[10px] font-semibold tracking-[0.22em] uppercase">
+                                ${portal.tag}
+                            </span>
+                            <button type="button"
+                                    onclick="openEditModal(event, '${portal.id}')"
+                                    title="Edit Link | تعديل الرابط"
+                                    class="edit-link-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/10 bg-obsidian/70 text-[10px] tracking-wider uppercase text-neutral-300">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-5M18.5 2.5a2.121 2.121 0 113 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                                </svg>
+                                <span>Edit Link</span>
+                            </button>
+                        </div>
+                        <div class="relative z-10 flex items-center gap-5 my-6">
+                            <div class="portal-icon-box w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border border-gold/30 bg-gold/5 flex items-center justify-center shrink-0 transition duration-300">
+                                ${portal.icon}
+                            </div>
+                            <div class="min-w-0">
+                                <h2 class="font-display text-2xl sm:text-[26px] font-bold tracking-[0.08em] text-ivory leading-tight truncate">
+                                    ${portal.title}
+                                </h2>
+                                <p class="font-arabic text-sm sm:text-base text-gold-light/85 mt-1">
+                                    ${portal.arabic}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="relative z-10 flex items-center justify-between pt-3 border-t border-white/5">
+                            ${statusBadge}
+                            <div class="inline-flex items-center gap-2 text-xs tracking-[0.2em] uppercase text-neutral-400 group-hover:text-gold-light transition">
+                                <span>Enter</span>
+                                <svg class="portal-arrow w-4 h-4 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.portal-card').forEach(card => {
+                card.addEventListener('mousemove', e => {
+                    const rect = card.getBoundingClientRect();
+                    card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+                    card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+                });
+
+                const handleOpen = () => {
+                    const portal = DEFAULT_PORTALS.find(p => p.id === card.dataset.id);
+                    const url = (card.dataset.url || (portal?.id === 'ai' ? AI_PAGE_URL : '')).trim();
+                    if (!url) {
+                        showToast(`"${portal.title}" has no link yet — click Edit Link to add one!`, true);
+                        return;
+                    }
+                    if (url.startsWith('./') || url.startsWith('/') || !/^https?:\/\//i.test(url)) {
+                        window.location.href = url;
+                    } else {
+                        window.open(url, '_blank', 'noopener,noreferrer');
+                    }
+                };
+
+                card.addEventListener('click', e => {
+                    if (e.target.closest('.edit-link-btn')) return;
+                    handleOpen();
+                });
+
+                card.addEventListener('keydown', e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleOpen();
+                    }
+                });
+            });
+        }
+
+        const editModal = document.getElementById('editModal');
+        const portalUrlInput = document.getElementById('portalUrlInput');
+
+        window.openEditModal = function(event, id) {
+            event.stopPropagation();
+            const portal = DEFAULT_PORTALS.find(p => p.id === id);
+            if (!portal) return;
+            activePortalId = id;
+            document.getElementById('modalPortalTitle').textContent = portal.title;
+            document.getElementById('modalPortalArabic').textContent = portal.arabic;
+            portalUrlInput.value = savedUrls[id] || portal.url || '';
+            editModal.classList.remove('hidden');
+            editModal.classList.add('flex');
+            setTimeout(() => portalUrlInput.focus(), 50);
+        };
+
+        function closeEditModal() {
+            editModal.classList.add('hidden');
+            editModal.classList.remove('flex');
+            activePortalId = null;
+        }
+
+        document.getElementById('closeModalBtn').addEventListener('click', closeEditModal);
+        editModal.addEventListener('click', e => { if (e.target === editModal) closeEditModal(); });
+
+        document.getElementById('editForm').addEventListener('submit', e => {
+            e.preventDefault();
+            if (!activePortalId) return;
+            const raw = portalUrlInput.value.trim();
+            savedUrls[activePortalId] = raw;
+            saveUrls(savedUrls);
+            renderPortals();
+            closeEditModal();
+            showToast(raw ? 'Link saved successfully! | تم حفظ الرابط' : 'Link cleared.');
+        });
+
+        document.getElementById('resetUrlBtn').addEventListener('click', () => {
+            if (!activePortalId) return;
+            delete savedUrls[activePortalId];
+            saveUrls(savedUrls);
+            portalUrlInput.value = '';
+            renderPortals();
+            closeEditModal();
+            showToast('Link reset to default.');
+        });
+
+        let toastTimer = null;
+        function showToast(message, isWarning = false) {
+            const toast = document.getElementById('toast');
+            const dot = document.getElementById('toastDot');
+            document.getElementById('toastText').textContent = message;
+            dot.className = `w-2 h-2 rounded-full shrink-0 ${isWarning ? 'bg-gold' : 'bg-emerald-400'}`;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('liveClock').textContent = now.toLocaleTimeString('en-US', {
+                hour12: true, hour: '2-digit', minute: '2-digit', second: '2-digit'
+            });
+            document.getElementById('liveDate').textContent = now.toLocaleDateString('en-US', {
+                weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
+            });
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        const canvas = document.getElementById('bgParticles');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        function initParticles() {
+            particles = [];
+            const count = Math.min(38, Math.floor((window.innerWidth * window.innerHeight) / 28000));
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+                    r: Math.random() * 1.6 + 0.5, vx: (Math.random() - 0.5) * 0.22,
+                    vy: (Math.random() - 0.5) * 0.22, alpha: Math.random() * 0.45 + 0.15
+                });
+            }
+        }
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (const p of particles) {
+                p.x += p.vx; p.y += p.vy;
+                if (p.x < 0) p.x = canvas.width; if (p.x > canvas.width) p.x = 0;
+                if (p.y < 0) p.y = canvas.height; if (p.y > canvas.height) p.y = 0;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(212, 175, 55, ${p.alpha})`;
+                ctx.fill();
+            }
+            requestAnimationFrame(animateParticles);
+        }
+        window.addEventListener('resize', () => { resizeCanvas(); initParticles(); });
+        window.onload = function() { resizeCanvas(); initParticles(); animateParticles(); renderPortals(); };
+    </script>
+</body>
+</html>

@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<!-- elAmreke-build: 20261230-v8-maintenance-fallback -->
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>elAmreke AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ========= THEME 1: MODERN LIGHT (Default) ========= */
+    :root, [data-theme="light"] {
+      --bg: #f4f7fb;
+      --bg-grad:
+        radial-gradient(ellipse 70% 45% at 15% 0%, rgba(37, 99, 235, 0.10), transparent 60%),
+        radial-gradient(ellipse 65% 45% at 90% 10%, rgba(14, 165, 233, 0.10), transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(99, 102, 241, 0.08), transparent 50%),
+        #f4f7fb;
+      --header-bg: rgba(255, 255, 255, 0.85);
+      --pane-bg: rgba(255, 255, 255, 0.92);
+      --panel: #ffffff;
+      --panel-2: #f1f5f9;
+      --border: rgba(15, 23, 42, 0.10);
+      --border-accent: rgba(37, 99, 235, 0.30);
+      --accent: #2563eb;
+      --accent-2: #0ea5e9;
+      --accent-3: #6366f1;
+      --accent-grad: linear-gradient(135deg, #2563eb, #0ea5e9);
+      --hero-grad: linear-gradient(120deg, #0f172a 0%, #2563eb 50%, #0ea5e9 100%);
+      --btn-text: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --user-msg-bg: linear-gradient(135deg, rgba(37, 99, 235, 0.10), rgba(14, 165, 233, 0.10));
+      --user-msg-border: rgba(37, 99, 235, 0.25);
+      --code-bg: #0f172a;
+      --code-head-bg: #1e293b;
+      --code-text: #e2e8f0;
+      --shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+      --green: #059669;
+      --input-bg: #ffffff;
+      --model-bar-bg: rgba(248, 250, 252, 0.9);
+      --modal-bg: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg-grad);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    header {
+      height: 62px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--header-bg);
+      backdrop-filter: blur(18px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 16px; }
+    .logo {
+      width: 34px; height: 34px; border-radius: 12px;
+      background: var(--accent-grad);
+      color: var(--btn-text); font-weight: 900; font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.25);
+    }
+
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .mode-switch, .theme-switch {
+      display: flex;
+      background: var(--panel-2);
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .mode-btn, .theme-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Cairo', sans-serif;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .mode-btn.active, .theme-btn.active {
+      background: var(--accent-grad);
+      color: var(--btn-text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .pill {
+      border: 1px solid var(--border-accent);
+      background: var(--panel);
+      color: var(--accent);
+      font-family: 'Cairo', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .pill:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .pill.muted { color: var(--muted); border-color: var(--border); }
+    .pill.ok { color: var(--green); border-color: var(--green); }
+
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      justify-content: center;
+      padding: 14px;
+      max-width: 1000px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .chat-pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--pane-bg);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .model-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 18px;
+      font-size: 11.5px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--model-bar-bg);
+    }
+    .model-bar strong { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 18px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hero {
+      margin: auto;
+      text-align: center;
+      padding: 28px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .hero-badge {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--panel-2);
+      border: 1px solid var(--border-accent);
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+    .hero-title {
+      font-size: clamp(36px, 6vw, 58px);
+      font-weight: 900;
+      direction: ltr;
+      background: var(--hero-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+    .hero-sub { font-size: 14px; color: var(--muted); max-width: 540px; line-height: 1.75; }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .msg {
+      max-width: 90%;
+      padding: 13px 16px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      font-size: 14px;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      word-break: break-word;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--user-msg-bg);
+      border-color: var(--user-msg-border);
+    }
+    .msg.assistant { align-self: flex-start; width: min(100%, 840px); }
+
+    .code-wrap {
+      margin-top: 10px;
+      margin-bottom: 6px;
+      border: 1px solid var(--border-accent);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--code-bg);
+      direction: ltr;
+      text-align: left;
+    }
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: var(--code-head-bg);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: 'Cairo', sans-serif;
+      font-size: 11.5px;
+      color: #38bdf8;
+    }
+    .code-actions { display: flex; gap: 6px; }
+    .copy-code-btn {
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      font-family: 'Cairo', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .copy-code-btn.alt {
+      border-color: rgba(16, 185, 129, 0.4);
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+    }
+    .code-wrap pre {
+      margin: 0;
+      padding: 12px;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--code-text);
+      white-space: pre;
+      max-height: 460px;
+    }
+
+    .composer {
+      padding: 12px 16px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--model-bar-bg);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .fix-box {
+      display: none;
+      background: var(--panel);
+      border: 1px solid var(--border-accent);
+      border-radius: 18px;
+      padding: 10px 12px;
+    }
+    .fix-box.open { display: block; }
+    .fix-textarea {
+      width: 100%;
+      min-height: 92px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 10px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      direction: ltr;
+      text-align: left;
+      resize: vertical;
+      outline: none;
+    }
+
+    .input-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--input-bg);
+      border: 1px solid var(--border-accent);
+      border-radius: 26px;
+      padding: 6px 8px 6px 16px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    }
+    .input-pill:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    textarea#promptInput {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      font-size: 14px;
+      resize: none;
+      max-height: 120px;
+      min-height: 24px;
+      line-height: 1.5;
+      padding: 6px 0;
+    }
+    .send-btn {
+      border: none;
+      background: var(--accent-grad);
+      color: var(--btn-text);
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 9px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .send-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: min(460px, 100%);
+      background: var(--modal-bg);
+      border: 1px solid var(--border-accent);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+    }
+    .modal-card h3 { color: var(--accent); font-size: 16px; font-weight: 900; }
+    .modal-card p { color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+    .modal-label { font-size: 12px; color: var(--text); font-weight: 700; margin-bottom: -6px; }
+    .modal-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .modal-input:focus { border-color: var(--accent); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+    @media (max-width: 760px) {
+      header { padding: 8px 12px; height: auto; min-height: 58px; flex-wrap: wrap; }
+      .workspace { padding: 8px; }
+      .chat-pane { border-radius: 18px; }
+      .msg { max-width: 96%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">E</div>
+      <span>elAmreke AI</span>
+      <a href="index.html" class="pill muted" style="text-decoration:none;display:inline-flex;align-items:center;">الرئيسية</a>
+      <button type="button" class="pill muted" id="newChatBtn">محادثة جديدة</button>
+    </div>
+    <div class="controls">
+      <div class="mode-switch">
+        <button type="button" class="mode-btn active" id="modeCreate">إنشاء كود</button>
+        <button type="button" class="mode-btn" id="modeFix">إصلاح كود</button>
+      </div>
+      <button type="button" class="pill muted" id="editorBtn">محرر النص</button>
+      <button type="button" class="pill" id="connectBtn" style="display:none" aria-hidden="true">الربط</button>
+    </div>
+  </header>
+
+  <div class="modal-backdrop" id="connectModal" aria-hidden="true">
+    <div class="modal-card">
+      <h3>إعدادات محرك elAmreke</h3>
+      <p>الوضع بالمفتاح فقط (لا توجد ردود محلية). الروابط البرمجية جوه الكود الناتج بتفضل سليمة بالكامل.</p>
+      <div class="modal-label">مفتاح الـ API</div>
+      <input type="password" class="modal-input" id="apiKeyInput" placeholder="AIza..." autocomplete="off" />
+      <div class="modal-label">معرّف المحرك</div>
+      <input type="text" class="modal-input" id="modelInput" placeholder="اتركه افتراضياً" />
+      <div class="modal-actions">
+        <button type="button" class="pill muted" id="clearKeyBtn">مسح</button>
+        <button type="button" class="pill muted" id="closeConnectBtn">إغاء</button>
+        <button type="button" class="pill" id="saveConnectBtn">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <section class="chat-pane">
+      <div class="model-bar">
+        <span>الحالة: <strong id="activeModelLabel">جاري التحديث</strong></span>
+        <span id="ctxCountLabel">الذاكرة: 0 رسالة</span>
+      </div>
+
+      <div class="messages" id="messages">
+        <div class="hero" id="hero">
+          <div class="hero-title">elAmreke AI</div>
+          <div class="hero-sub">مهندس واجهات وبرمجة ذكي — اطلب موقع أو ميزة كاملة وهيبني لك كود احترافي، متجاوب، بروابط سليمة، وفي بلوك جاهز للنسخ أو التحميل.</div>
+          <div class="quick-chips">
+            <button type="button" class="chip" data-prompt="اعمل صفحة هبوط احترافية لمتجر إلكتروني عصري متجاوب مع الموبايل">صفحة هبوط لمتجر</button>
+            <button type="button" class="chip" data-prompt="صمم بورتفوليو شخصي لمطور ويب Front-End بتصميم نظيف وعصري">بورتفوليو مطور</button>
+            <button type="button" class="chip" data-prompt="اعمل آلة حاسبة تفاعلية بمظهر أنيق ودعم لوحة المفاتيح">آلة حاسبة تفاعلية</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer">
+        <div class="fix-box" id="fixBox">
+          <textarea class="fix-textarea" id="fixInput" placeholder="الصق الكود هنا ليتم مراجعته أو إصلاحه بالكامل..."></textarea>
+        </div>
+        <form class="input-pill" id="promptForm">
+          <textarea id="promptInput" rows="1" placeholder="اوصف المشروع أو الفكرة اللي عايز تبنيها..."></textarea>
+          <button type="submit" class="send-btn" id="sendBtn">إرسال</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const el = id => document.getElementById(id);
+      const KEY_STORAGE = "elAmreke_pro_cfg_v1";
+      let mode = "create";
+      let chatHistory = [];
+      let engineCfg = { apiKey: "", model: "gemini-2.5-flash" };
+
+      // Quick suggestion chips
+      document.addEventListener("click", e => {
+        const chip = e.target.closest(".chip");
+        if (chip && chip.dataset.prompt) {
+          el("promptInput").value = chip.dataset.prompt;
+          el("promptInput").focus();
+        }
+      });
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY_STORAGE) || "{}");
+        engineCfg = Object.assign(engineCfg, saved);
+        if (/(tts|audio|imagen|veo|embedding|aqa|live|native-audio)/i.test(engineCfg.model || "")) {
+          engineCfg.model = "gemini-2.5-flash";
+        }
+      } catch (_) {}
+
+      function updateStatusBar() {
+        el("activeModelLabel").textContent = engineCfg.apiKey ? "متصل ونشط" : "جاري التحديث";
+        el("ctxCountLabel").textContent = "الذاكرة: " + chatHistory.length + " رسالة";
+        const btn = el("connectBtn");
+        btn.style.display = "none";
+        btn.setAttribute("aria-hidden", "true");
+        if (engineCfg.apiKey) {
+          btn.textContent = "✓";
+          btn.classList.remove("muted");
+          btn.classList.add("ok");
+        } else {
+          btn.textContent = "الربط";
+          btn.classList.remove("ok");
+          btn.classList.add("muted");
+        }
+      }
+
+      function safeTextOnly(txt) {
+        return String(txt || "")
+          .replace(/\bGemini\b/gi, "elAmreke")
+          .replace(/جيميناي|جيميني|غيميناي/g, "elAmreke");
+      }
+
+      function setMode(m) {
+        mode = m;
+        el("modeCreate").classList.toggle("active", m === "create");
+        el("modeFix").classList.toggle("active", m === "fix");
+        el("promptInput").placeholder = m === "fix"
+          ? "اكتب إيه المشكلة في الكود (أو الصقه في محرر النص فوق)..."
+          : "اوصف المشروع أو الفكرة اللي عايز تبنيها...";
+      }
+
+      function downloadCode(filename, codeTxt) {
+        const blob = new Blob([codeTxt], { type: "text/plain;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      }
+
+      function addMsg(role, text) {
+        const hero = el("hero");
+        if (hero) hero.style.display = "none";
+        const div = document.createElement("div");
+        div.className = "msg " + role;
+
+        if (role === "assistant") {
+          const fenceRe = /```([a-zA-Z0-9_-]*)\s*([\s\S]*?)```/g;
+          let lastIdx = 0;
+          let match;
+          let blockCount = 0;
+          while ((match = fenceRe.exec(text)) !== null) {
+            const before = text.slice(lastIdx, match.index).trim();
+            if (before) {
+              const p = document.createElement("div");
+              p.textContent = safeTextOnly(before);
+              div.appendChild(p);
+            }
+            blockCount += 1;
+            const lang = (match[1] || "code").trim().toLowerCase();
+            const codeTxt = match[2].replace(/^\n|\n$/g, "");
+            const wrap = document.createElement("div");
+            wrap.className = "code-wrap";
+            const head = document.createElement("div");
+            head.className = "code-head";
+            const span = document.createElement("span");
+            span.textContent = lang;
+            const actions = document.createElement("div");
+            actions.className = "code-actions";
+
+            const dlBtn = document.createElement("button");
+            dlBtn.type = "button";
+            dlBtn.className = "copy-code-btn alt";
+            dlBtn.textContent = "تحميل";
+            const ext = lang === "html" ? "html" : (lang === "css" ? "css" : (lang === "js" || lang === "javascript" ? "js" : "txt"));
+            dlBtn.onclick = () => downloadCode("elAmreke-" + blockCount + "." + ext, codeTxt);
+
+            const copyBtn = document.createElement("button");
+            copyBtn.type = "button";
+            copyBtn.className = "copy-code-btn";
+            copyBtn.textContent = "نسخ";
+            copyBtn.onclick = async () => {
+              try {
+                await navigator.clipboard.writeText(codeTxt);
+                copyBtn.textContent = "تم النسخ ✓";
+              } catch (_) {
+                const ta = document.createElement("textarea");
+                ta.value = codeTxt;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand("copy");
+                ta.remove();
+                copyBtn.textContent = "تم النسخ ✓";
+              }
+              setTimeout(() => { copyBtn.textContent = "نسخ"; }, 1400);
+            };
+
+            actions.appendChild(dlBtn);
+            actions.appendChild(copyBtn);
+            head.appendChild(span);
+            head.appendChild(actions);
+
+            const pre = document.createElement("pre");
+            pre.textContent = codeTxt;
+            wrap.appendChild(head);
+            wrap.appendChild(pre);
+            div.appendChild(wrap);
+            lastIdx = fenceRe.lastIndex;
+          }
+          const after = text.slice(lastIdx).trim();
+          if (after || lastIdx === 0) {
+            const p = document.createElement("div");
+            p.textContent = safeTextOnly(after || text);
+            div.appendChild(p);
+          }
+        } else {
+          div.textContent = text;
+        }
+
+        el("messages").appendChild(div);
+        el("messages").scrollTop = el("messages").scrollHeight;
+      }
+
+      function showThinking(label) {
+        removeThinking();
+        const hero = el("hero");
+        if (hero) hero.style.display = "none";
+        const div = document.createElement("div");
+        div.className = "msg assistant";
+        div.id = "thinkingMsg";
+        div.textContent = label || "elAmreke يفكر ويصمم الكود...";
+        el("messages").appendChild(div);
+        el("messages").scrollTop = el("messages").scrollHeight;
+      }
+
+      function removeThinking() {
+        const t = el("thinkingMsg");
+        if (t) t.remove();
+      }
+
+      function buildSystemPrompt(currentMode) {
+        if (currentMode === "fix") {
+          return [
+            "أنت مهندس برمجيات خبير (Senior Full-Stack & Frontend Engineer).",
+            "المهمة: مراجعة الكود المرفق وإصلاح كل الأخطاء المنطقية والـ CSS والـ HTML والـ JS وتحسين التجاوب على الموبايل (responsive) والأداء وإمكانية الوصول.",
+            "أعد الكود الكامل المعدّل داخل بلوك كود Markdown واحد واضح (مثل ```html) بدون اختصار أي جزء أو وضع تعليقات مثل '... باقي الكود ...'.",
+            "بعد الكود اكتب قائمة مختصرة جداً بأهم ما أصلحته.",
+            "ممنوع تعديل أي روابط خارجية مثل fonts.googleapis.com أو صور أو مكتبات CDN."
+          ].join("\n");
+        }
+        return [
+          "أنت elAmreke، مهندس واجهات وبرمجة محترف (Senior Frontend Architect & UI/UX Designer).",
+          "عند طلب تصميم أو بناء موقع أو تطبيق، لا تصنع أبداً تصميماً بسيطاً أو بدائياً.",
+          "قدم دائماً تصميماً احترافياً جاهزاً للإنتاج (Production-grade): تدرجات لونية متناسقة، CSS Variables، Grid/Flexbox متجاوب مع الموبايل، خطوط عربية احترافية مثل Cairo من https://fonts.googleapis.com، وتفاعلات JS حقيقية.",
+          "اكتب الكود الكامل غير مختصر داخل بلوك Markdown واحد جاهز للنسخ (مثل ```html).",
+          "لا تكسر أو تعدّل أي روابط خارجية في الكود أبداً."
+        ].join("\n");
+      }
+
+      async function askEngine(userPrompt, currentMode) {
+        const sleep = ms => new Promise(r => setTimeout(r, ms));
+        const cleanModel = m => String(m || "").replace(/^models\//, "").trim();
+        const isBlockedModel = n => /(tts|audio|imagen|veo|embedding|aqa|live|native-audio)/i.test(n);
+        const isTransient = msg => /(high demand|overloaded|unavailable|resource_exhausted|quota|429|503|504|try again)/i.test(String(msg || ""));
+
+        const sysPrompt = buildSystemPrompt(currentMode);
+        const temp = currentMode === "fix" ? 0.25 : 0.45;
+
+        async function callModel(modelName) {
+          const url = "https://generativelanguage.googleapis.com/v1beta/models/" +
+            encodeURIComponent(modelName) +
+            ":generateContent?key=" + encodeURIComponent(engineCfg.apiKey);
+
+          for (let attempt = 0; attempt < 2; attempt++) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 25000);
+            let res;
+            try {
+              res = await fetch(url, {
+                method: "POST",
+                signal: controller.signal,
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                systemInstruction: { parts: [{ text: sysPrompt }] },
+                generationConfig: {
+                  temperature: temp,
+                  topP: 0.9,
+                  maxOutputTokens: 8192
+                },
+                contents: [
+                  ...chatHistory.slice(-12),
+                  { role: "user", parts: [{ text: userPrompt }] }
+                ]
+              })
+            });
+            } catch (fetchErr) {
+              clearTimeout(timer);
+              if (fetchErr && fetchErr.name === "AbortError") {
+                return { ok: false, error: new Error("انتهى وقت الانتظار، جرّب تاني") };
+              }
+              return { ok: false, error: fetchErr };
+            }
+            clearTimeout(timer);
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) {
+              const raw = (data && data.candidates && data.candidates[0] && data.candidates[0].content &&
+                data.candidates[0].content.parts && data.candidates[0].content.parts.map(p => p.text || "").join("")) || "";
+              return { ok: true, text: raw };
+            }
+            const errMsg = (data && data.error && data.error.message) || ("HTTP " + res.status);
+            if (attempt === 0 && (res.status === 429 || res.status === 503 || res.status === 504 || isTransient(errMsg))) {
+              await sleep(750);
+              continue;
+            }
+            return { ok: false, error: new Error(errMsg) };
+          }
+          return { ok: false, error: new Error("فشل الاتصال بالموديل") };
+        }
+
+        const primary = [
+          cleanModel(engineCfg.model),
+          "gemini-2.5-pro",
+          "gemini-2.5-flash",
+          "gemini-2.5-flash-lite"
+        ].filter((v, i, a) => v && !isBlockedModel(v) && a.indexOf(v) === i);
+
+        let lastErr = null;
+        for (const m of primary) {
+          const r = await callModel(m);
+          if (r.ok) {
+            engineCfg.model = m;
+            try { localStorage.setItem(KEY_STORAGE, JSON.stringify(engineCfg)); } catch (_) {}
+            updateStatusBar();
+            return r.text;
+          }
+          lastErr = r.error;
+        }
+
+        const listRes = await fetch("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(engineCfg.apiKey));
+        const listData = await listRes.json().catch(() => ({}));
+        if (listRes.ok && Array.isArray(listData.models)) {
+          const supported = listData.models
+            .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+            .map(m => cleanModel(m.name))
+            .filter(n => n && !isBlockedModel(n) && !primary.includes(n));
+
+          const ordered = [
+            ...supported.filter(n => /pro/i.test(n)),
+            ...supported.filter(n => /flash/i.test(n) && !/flash-lite/i.test(n)),
+            ...supported.filter(n => /flash-lite/i.test(n)),
+            ...supported.filter(n => !/(pro|flash)/i.test(n))
+          ];
+
+          for (const m of ordered) {
+            const r = await callModel(m);
+            if (r.ok) {
+              engineCfg.model = m;
+              try { localStorage.setItem(KEY_STORAGE, JSON.stringify(engineCfg)); } catch (_) {}
+              updateStatusBar();
+              return r.text;
+            }
+            lastErr = r.error;
+          }
+        }
+
+        throw lastErr || new Error("تعذر الاتصال بالمفتاح");
+      }
+
+      let isBusy = false;
+      async function handleSend(text, codeText) {
+        if (isBusy) return;
+        const clean = (text || "").trim();
+        const code = (codeText || "").trim();
+        if (!clean && !code) return;
+
+        const displayMsg = code ? (clean ? clean + "\n\n" + code : code) : clean;
+        addMsg("user", displayMsg);
+
+        if (!engineCfg.apiKey) {
+          addMsg("assistant", "جاري الآن تحديث elAmreke لحل المشكلات");
+          return;
+        }
+
+        const promptPayload = mode === "fix"
+          ? ("المطلوب إصلاح وتحسين الكود التالي:\n" + (clean ? "ملاحظات المستخدم: " + clean + "\n" : "") + "الكود:\n" + (code || clean))
+          : (code ? clean + "\n\nكود مرفق:\n" + code : clean);
+
+        isBusy = true;
+        const sendBtn = el("sendBtn");
+        if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = "..."; }
+        showThinking(mode === "fix" ? "elAmreke يراجع الكود ويصلح الأخطاء..." : "elAmreke يفكر ويصمم حلاً احترافياً...");
+        try {
+          const reply = await askEngine(promptPayload, mode);
+          removeThinking();
+          if (reply && reply.trim()) {
+            chatHistory.push({ role: "user", parts: [{ text: promptPayload }] });
+            chatHistory.push({ role: "model", parts: [{ text: reply }] });
+            updateStatusBar();
+            addMsg("assistant", reply);
+          } else {
+            addMsg("assistant", "جاري الآن تحديث elAmreke لحل المشكلات");
+          }
+        } catch (err) {
+          removeThinking();
+          addMsg("assistant", "جاري الآن تحديث elAmreke لحل المشكلات");
+        } finally {
+          isBusy = false;
+          if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = "إرسال"; }
+        }
+      }
+
+      el("editorBtn").onclick = () => {
+        const box = el("fixBox");
+        const isOpen = box.classList.toggle("open");
+        el("editorBtn").classList.toggle("muted", !isOpen);
+        if (isOpen) el("fixInput").focus();
+      };
+
+      el("newChatBtn").onclick = () => {
+        chatHistory = [];
+        updateStatusBar();
+        el("messages").innerHTML = `
+          <div class="hero" id="hero">
+            <div class="hero-title">elAmreke AI</div>
+            <div class="hero-sub">محادثة جديدة جاهزة — اوصف مشروعك أو الصق الكود في محرر النص.</div>
+            <div class="quick-chips">
+              <button type="button" class="chip" data-prompt="اعمل صفحة هبوط احترافية لمتجر إلكتروني عصري متجاوب مع الموبايل">صفحة هبوط لمتجر</button>
+              <button type="button" class="chip" data-prompt="صمم بورتفوليو شخصي لمطور ويب Front-End بتصميم نظيف وعصري">بورتفوليو مطور</button>
+              <button type="button" class="chip" data-prompt="اعمل آلة حاسبة تفاعلية بمظهر أنيق ودعم لوحة المفاتيح">آلة حاسبة تفاعلية</button>
+            </div>
+          </div>`;
+      };
+
+      el("connectBtn").onclick = () => {
+        el("apiKeyInput").value = engineCfg.apiKey || "";
+        el("modelInput").value = engineCfg.model || "gemini-2.5-flash";
+        el("connectModal").classList.add("open");
+        el("connectModal").setAttribute("aria-hidden", "false");
+        setTimeout(() => el("apiKeyInput").focus(), 40);
+      };
+
+      document.addEventListener("keydown", e => {
+        if (e.ctrlKey && e.altKey && (e.key === "k" || e.key === "K")) {
+          e.preventDefault();
+          el("connectBtn").click();
+        }
+      });
+
+      function closeModal() {
+        el("connectModal").classList.remove("open");
+        el("connectModal").setAttribute("aria-hidden", "true");
+      }
+
+      el("closeConnectBtn").onclick = closeModal;
+      el("connectModal").addEventListener("click", e => { if (e.target === el("connectModal")) closeModal(); });
+
+      el("saveConnectBtn").onclick = () => {
+        engineCfg.apiKey = el("apiKeyInput").value.trim();
+        engineCfg.model = el("modelInput").value.trim() || "gemini-2.5-flash";
+        try { localStorage.setItem(KEY_STORAGE, JSON.stringify(engineCfg)); } catch (_) {}
+        updateStatusBar();
+        closeModal();
+      };
+
+      el("clearKeyBtn").onclick = () => {
+        engineCfg.apiKey = "";
+        el("apiKeyInput").value = "";
+        try { localStorage.setItem(KEY_STORAGE, JSON.stringify(engineCfg)); } catch (_) {}
+        updateStatusBar();
+      };
+
+      el("modeCreate").onclick = () => setMode("create");
+      el("modeFix").onclick = () => setMode("fix");
+
+      el("promptForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const t = el("promptInput").value;
+        const c = el("fixInput").value;
+        el("promptInput").value = "";
+        el("fixInput").value = "";
+        handleSend(t, c);
+      });
+
+      el("promptInput").addEventListener("keydown", e => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          el("promptForm").dispatchEvent(new Event("submit"));
+        }
+      });
+
+      updateStatusBar();
+    })();
+  </script>
+</body>
+</html>

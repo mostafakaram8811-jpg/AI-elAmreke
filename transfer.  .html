@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinkDrop v9 | Mustafa elAmreke</title>
+
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- PeerJS CDN -->
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+
+  <style>
+    :root {
+      --bg-obsidian: #06080f;
+      --cyan: #00f2fe;
+      --neon-blue: #4facfe;
+      --violet: #7f00ff;
+      --glass-bg: rgba(15, 23, 42, 0.55);
+      --glass-border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-obsidian);
+      color: #f8fafc;
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(90px);
+      opacity: 0.35;
+      animation: floatOrb 16s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, var(--cyan), transparent 70%);
+      top: -80px;
+      right: -80px;
+    }
+
+    .orb-2 {
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, var(--violet), transparent 70%);
+      bottom: -120px;
+      left: -100px;
+      animation-delay: -5s;
+    }
+
+    .orb-3 {
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, var(--neon-blue), transparent 70%);
+      top: 40%;
+      left: 35%;
+      opacity: 0.2;
+      animation-delay: -9s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(35px, -25px) scale(1.1); }
+      100% { transform: translate(-25px, 30px) scale(0.95); }
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 38px 38px;
+      pointer-events: none;
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #00f2fe 0%, #4facfe 45%, #a855f7 80%, #00f2fe 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shineText 4s linear infinite;
+    }
+
+    @keyframes shineText {
+      to { background-position: 200% center; }
+    }
+
+    .floating-name {
+      animation: floatName 3.8s ease-in-out infinite;
+      text-shadow: 0 0 35px rgba(0, 242, 254, 0.35), 0 0 70px rgba(127, 0, 255, 0.25);
+    }
+
+    @keyframes floatName {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-10px) scale(1.03); }
+    }
+
+    .btn-neon {
+      position: relative;
+      background: linear-gradient(135deg, #00f2fe 0%, #4facfe 50%, #7f00ff 100%);
+      background-size: 180% 180%;
+      color: #030712;
+      font-weight: 800;
+      border: none;
+      box-shadow: 0 0 22px rgba(0, 242, 254, 0.35), 0 8px 25px rgba(127, 0, 255, 0.25);
+      transition: all 0.3s ease;
+    }
+
+    .btn-neon:hover {
+      background-position: right center;
+      transform: translateY(-2px);
+      box-shadow: 0 0 32px rgba(0, 242, 254, 0.55), 0 12px 30px rgba(127, 0, 255, 0.4);
+    }
+
+    .btn-neon:active {
+      transform: translateY(0px) scale(0.98);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      transition: all 0.25s ease;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(0, 242, 254, 0.12);
+      border-color: rgba(0, 242, 254, 0.45);
+      color: #fff;
+    }
+
+    #splash-screen {
+      transition: opacity 0.65s ease, transform 0.65s ease, visibility 0.65s ease;
+    }
+    #splash-screen.hidden-splash {
+      opacity: 0;
+      transform: scale(1.04);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .pulse-dot {
+      position: relative;
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .pulse-dot::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      opacity: 0.6;
+      animation: pingDot 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    @keyframes pingDot {
+      0% { transform: scale(0.8); opacity: 0.8; }
+      100% { transform: scale(2); opacity: 0; }
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(79, 172, 254, 0.45);
+      border-radius: 999px;
+    }
+
+    .msg-sent {
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.22), rgba(79, 172, 254, 0.22));
+      border: 1px solid rgba(0, 242, 254, 0.35);
+      box-shadow: 0 4px 18px rgba(0, 242, 254, 0.12);
+    }
+    .msg-received {
+      background: rgba(127, 0, 255, 0.16);
+      border: 1px solid rgba(168, 85, 247, 0.32);
+      box-shadow: 0 4px 18px rgba(127, 0, 255, 0.12);
+    }
+    .msg-system {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+      color: #cbd5e1;
+    }
+
+    .dropzone-active {
+      border-color: var(--cyan) !important;
+      background: rgba(0, 242, 254, 0.09) !important;
+      box-shadow: 0 0 28px rgba(0, 242, 254, 0.2);
+    }
+
+    #toast-container {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: calc(100% - 32px);
+      max-width: 380px;
+      pointer-events: none;
+    }
+    .toast-item {
+      animation: toastIn 0.3s ease forwards;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.2), rgba(127, 0, 255, 0.25));
+      border-color: rgba(0, 242, 254, 0.5);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(0, 242, 254, 0.18);
+    }
+  </style>
+</head>
+<body class="selection:bg-cyan-400/30 selection:text-cyan-100">
+
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="grid-overlay"></div>
+
+  <div id="toast-container"></div>
+
+  <section id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-between p-6 sm:p-10 bg-[#06080f]/80 backdrop-blur-md">
+    <div class="flex flex-col items-center gap-2 mt-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-400 via-blue-500 to-purple-600 flex items-center justify-center shadow-[0_0_25px_rgba(0,242,254,0.45)]">
+          <svg class="w-6 h-6 text-[#06080f]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+        </div>
+        <h1 class="text-4xl sm:text-5xl font-black tracking-tight gradient-text">LinkDrop</h1>
+      </div>
+      <span class="px-3.5 py-1 rounded-full text-xs font-bold tracking-wider uppercase bg-white/5 border border-cyan-400/30 text-cyan-300 shadow-[0_0_15px_rgba(0,242,254,0.15)]">
+        P2P Direct Engine v9
+      </span>
+    </div>
+
+    <div class="flex flex-col items-center text-center my-auto px-4">
+      <p class="text-sm sm:text-base text-slate-400 font-semibold tracking-widest uppercase mb-3">
+        Crafted &amp; Engineered By
+      </p>
+      <div class="floating-name">
+        <h2 class="text-4xl sm:text-6xl md:text-7xl font-black gradient-text leading-tight" dir="ltr">
+          Mustafa elAmreke
+        </h2>
+      </div>
+      <div class="w-36 h-[2px] mt-5 rounded-full bg-gradient-to-r from-transparent via-cyan-400 to-transparent shadow-[0_0_12px_#00f2fe]"></div>
+
+      <p class="mt-7 text-2xl sm:text-3xl font-extrabold text-white drop-shadow-[0_0_18px_rgba(79,172,254,0.45)]">
+        أهلاً بك
+      </p>
+      <p class="mt-2 text-sm sm:text-base text-slate-300/90 max-w-md leading-relaxed">
+        منصة نقل الملفات المباشر والشات المشفّر بين الأجهزة بدون سيرفر وسيط
+      </p>
+
+      <button id="enter-app-btn" class="btn-neon mt-8 px-9 py-4 rounded-2xl text-lg sm:text-xl flex items-center gap-3 cursor-pointer">
+        <span>للدخول اضغط هنا</span>
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 12H5"/>
+          <path d="m12 19-7-7 7-7"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="text-xs text-slate-500 font-medium mb-2">
+      WebRTC • PeerJS • Zero-Server Privacy
+    </div>
+  </section>
+
+  <main id="app-screen" class="relative z-10 max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-5 min-h-screen">
+    <header class="glass rounded-3xl px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-purple-600 flex items-center justify-center shadow-[0_0_18px_rgba(0,242,254,0.35)]">
+          <svg class="w-5 h-5 text-[#06080f]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-black gradient-text leading-none">LinkDrop</h1>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">v9</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5" dir="ltr">by Mustafa elAmreke</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <a href="index.html" class="btn-ghost px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold">الرئيسية</a>
+        <div id="status-badge" class="flex items-center gap-2.5 px-4 py-2 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300 text-xs sm:text-sm font-bold">
+          <span id="status-dot" class="pulse-dot bg-amber-400 text-amber-400"></span>
+          <span id="status-text">جاري التهيئة...</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="glass rounded-3xl p-4 sm:p-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+        <div class="rounded-2xl p-4 bg-white/[0.03] border border-white/10 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs sm:text-sm font-bold text-slate-300">الكود الخاص بك</span>
+            <span class="text-[11px] text-cyan-300/80 font-semibold">جاهز للمشاركة</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 bg-[#05070e]/80 rounded-xl px-4 py-3 border border-cyan-400/25">
+            <code id="my-peer-id" class="text-lg sm:text-xl font-black tracking-widest text-cyan-300" dir="ltr">LD-....</code>
+            <button id="copy-id-btn" class="btn-ghost px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+              نسخ الكود
+            </button>
+          </div>
+          <button id="copy-invite-btn" class="btn-ghost w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+            <span>نسخ رابط الدعوة</span>
+          </button>
+        </div>
+
+        <div class="rounded-2xl p-4 bg-white/[0.03] border border-white/10 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs sm:text-sm font-bold text-slate-300">الاتصال بصديق</span>
+            <span id="connected-peer-label" class="text-[11px] text-purple-300/90 font-semibold">غير مرتبط بعد</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="remote-peer-input" type="text" dir="ltr" placeholder="LD-XXXX"
+              class="flex-1 bg-[#05070e]/80 rounded-xl px-4 py-3 text-base font-bold tracking-wider text-white placeholder-slate-500 border border-white/15 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition" />
+            <button id="connect-btn" class="btn-neon px-6 py-3 rounded-xl text-sm sm:text-base cursor-pointer shrink-0">
+              اتصال
+            </button>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span>يدعم الاتصال المباشر عبر المتصفح</span>
+            <button id="disconnect-btn" class="hidden text-rose-400 hover:text-rose-300 font-bold cursor-pointer">
+              قطع الاتصال
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="flex lg:hidden gap-2">
+      <button data-tab="chat" class="tab-btn active flex-1 py-2.5 rounded-2xl border border-white/10 bg-white/5 text-sm font-bold text-slate-300 transition cursor-pointer">
+        الشات المباشر
+      </button>
+      <button data-tab="files" class="tab-btn flex-1 py-2.5 rounded-2xl border border-white/10 bg-white/5 text-sm font-bold text-slate-300 transition cursor-pointer">
+        نقل الملفات
+      </button>
+    </div>
+
+    <section id="workspace-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5 flex-1">
+      <div id="chat-panel" class="glass rounded-3xl p-4 sm:p-5 flex flex-col min-h-[420px] max-h-[560px]">
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-300">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-white">الشات المباشر</h2>
+              <p class="text-[11px] text-slate-400">رسائل فورية مشفّرة بين الطرفين</p>
+            </div>
+          </div>
+          <span id="chat-lock-badge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-white/5 text-slate-400 border border-white/10">
+            بانتظار الاتصال
+          </span>
+        </div>
+
+        <div id="chat-messages" class="flex-1 overflow-y-auto flex flex-col gap-2.5 pl-1 pr-1 pb-2">
+          <div class="msg-system self-center text-center text-xs px-4 py-2 rounded-2xl max-w-[90%]">
+            شارك كودك أو اتصل بصديقك لبدء الشات الاحترافي ونقل الملفات فوراً.
+          </div>
+        </div>
+
+        <div class="mt-3 pt-3 border-t border-white/10 flex items-center gap-2">
+          <input id="chat-input" type="text" placeholder="اكتب رسالتك هنا..." disabled
+            class="flex-1 bg-[#05070e]/80 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 border border-white/15 focus:border-cyan-400 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed transition" />
+          <button id="send-chat-btn" disabled
+            class="btn-neon px-5 py-3 rounded-xl text-sm font-extrabold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0">
+            إرسال
+          </button>
+        </div>
+      </div>
+
+      <div id="files-panel" class="hidden lg:flex glass rounded-3xl p-4 sm:p-5 flex-col min-h-[420px] max-h-[560px]">
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-purple-500/15 border border-purple-400/30 flex items-center justify-center text-purple-300">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-white">نقل الملفات المباشر</h2>
+              <p class="text-[11px] text-slate-400">إرسال سريع مع زر حفظ يدوي للموبايل</p>
+            </div>
+          </div>
+        </div>
+
+        <label id="dropzone" for="file-input"
+          class="relative rounded-2xl border-2 border-dashed border-white/20 bg-white/[0.03] hover:border-cyan-400/60 hover:bg-cyan-400/[0.04] transition p-6 text-center cursor-pointer flex flex-col items-center justify-center gap-2">
+          <input id="file-input" type="file" class="hidden" disabled />
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-400/20 to-purple-500/20 border border-white/15 flex items-center justify-center text-cyan-300">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="12" y1="18" x2="12" y2="12"/>
+              <line x1="9" y1="15" x2="15" y2="15"/>
+            </svg>
+          </div>
+          <p class="text-sm font-bold text-slate-200">اضغط لاختيار ملف أو اسحبه هنا</p>
+          <p id="dropzone-hint" class="text-[11px] text-slate-400">اتصل بصديق أولاً لتفعيل الإرسال</p>
+        </label>
+
+        <div id="progress-wrapper" class="hidden mt-4 rounded-2xl p-3 bg-white/[0.04] border border-white/10">
+          <div class="flex items-center justify-between text-xs font-bold mb-2">
+            <span id="progress-label" class="text-cyan-300 truncate max-w-[70%]">جاري النقل...</span>
+            <span id="progress-percent" class="text-white">0%</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+            <div id="progress-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 transition-all duration-150"></div>
+          </div>
+        </div>
+
+        <div class="mt-4 flex-1 flex flex-col min-h-0">
+          <h3 class="text-xs font-bold text-slate-400 mb-2">الملفات المستلمة والجاهزة للحفظ</h3>
+          <div id="files-list" class="flex-1 overflow-y-auto flex flex-col gap-2.5 pl-1 pr-1">
+            <div id="files-empty" class="text-center text-xs text-slate-500 py-8 border border-dashed border-white/10 rounded-2xl">
+              لا توجد ملفات مستلمة حتى الآن
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="glass rounded-2xl px-4 py-3 text-center text-xs text-slate-400">
+      💡 ملحوظة: إذا منعت شبكة الواي فاي الاتصال المباشر (P2P)، قم بإغلاق <span class="text-cyan-300 font-bold">Wi-Fi</span> واستخدم بيانات الهاتف (<span class="text-purple-300 font-bold">Mobile Data</span>) للربط بنجاح.
+    </footer>
+  </main>
+
+  <script>
+    const CHUNK_SIZE = 16 * 1024;
+    let peer = null;
+    let conn = null;
+    let myId = '';
+    let incomingFileMeta = null;
+    let incomingBuffers = [];
+    let receivedBytes = 0;
+
+    const splashScreen = document.getElementById('splash-screen');
+    const enterAppBtn = document.getElementById('enter-app-btn');
+    const statusBadge = document.getElementById('status-badge');
+    const statusDot = document.getElementById('status-dot');
+    const statusText = document.getElementById('status-text');
+    const myPeerIdEl = document.getElementById('my-peer-id');
+    const copyIdBtn = document.getElementById('copy-id-btn');
+    const copyInviteBtn = document.getElementById('copy-invite-btn');
+    const remotePeerInput = document.getElementById('remote-peer-input');
+    const connectBtn = document.getElementById('connect-btn');
+    const disconnectBtn = document.getElementById('disconnect-btn');
+    const connectedPeerLabel = document.getElementById('connected-peer-label');
+    const chatLockBadge = document.getElementById('chat-lock-badge');
+    const chatMessages = document.getElementById('chat-messages');
+    const chatInput = document.getElementById('chat-input');
+    const sendChatBtn = document.getElementById('send-chat-btn');
+    const dropzone = document.getElementById('dropzone');
+    const dropzoneHint = document.getElementById('dropzone-hint');
+    const fileInput = document.getElementById('file-input');
+    const progressWrapper = document.getElementById('progress-wrapper');
+    const progressLabel = document.getElementById('progress-label');
+    const progressPercent = document.getElementById('progress-percent');
+    const progressBar = document.getElementById('progress-bar');
+    const filesList = document.getElementById('files-list');
+    const filesEmpty = document.getElementById('files-empty');
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const chatPanel = document.getElementById('chat-panel');
+    const filesPanel = document.getElementById('files-panel');
+
+    enterAppBtn.addEventListener('click', () => {
+      splashScreen.classList.add('hidden-splash');
+      showToast('أهلاً بك في LinkDrop v9', 'info');
+    });
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.getAttribute('data-tab');
+        if (target === 'chat') {
+          chatPanel.classList.remove('hidden');
+          chatPanel.classList.add('flex');
+          filesPanel.classList.add('hidden');
+          filesPanel.classList.remove('flex');
+        } else {
+          filesPanel.classList.remove('hidden');
+          filesPanel.classList.add('flex');
+          chatPanel.classList.add('hidden');
+          chatPanel.classList.remove('flex');
+        }
+      });
+    });
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = {
+        success: 'border-emerald-400/40 text-emerald-200 bg-emerald-950/80',
+        error: 'border-rose-400/40 text-rose-200 bg-rose-950/80',
+        info: 'border-cyan-400/40 text-cyan-100 bg-slate-900/90'
+      };
+      el.className = `toast-item px-4 py-3 rounded-2xl border backdrop-blur-md text-xs sm:text-sm font-bold text-center shadow-xl ${styles[type] || styles.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(10px)';
+        el.style.transition = 'all 0.3s ease';
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    function copyText(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (e) {
+        showToast('تعذر النسخ، انسخه يدوياً', 'error');
+      }
+      textarea.remove();
+    }
+
+    function generateShortId() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+      return `LD-${code}`;
+    }
+
+    function formatBytes(bytes) {
+      if (bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return (bytes / Math.pow(k, i)).toFixed(i > 0 ? 2 : 0) + ' ' + sizes[i];
+    }
+
+    function getTime() {
+      return new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function setStatus(state, text) {
+      statusText.textContent = text;
+      statusBadge.className = 'flex items-center gap-2.5 px-4 py-2 rounded-full border text-xs sm:text-sm font-bold';
+      statusDot.className = 'pulse-dot';
+      if (state === 'ready') {
+        statusBadge.classList.add('bg-cyan-500/10', 'border-cyan-400/35', 'text-cyan-300');
+        statusDot.classList.add('bg-cyan-400', 'text-cyan-400');
+      } else if (state === 'connected') {
+        statusBadge.classList.add('bg-emerald-500/15', 'border-emerald-400/40', 'text-emerald-300');
+        statusDot.classList.add('bg-emerald-400', 'text-emerald-400');
+      } else {
+        statusBadge.classList.add('bg-rose-500/15', 'border-rose-400/35', 'text-rose-300');
+        statusDot.classList.add('bg-rose-400', 'text-rose-400');
+      }
+    }
+
+    function setConnectedUI(isConnected, peerId = '') {
+      chatInput.disabled = !isConnected;
+      sendChatBtn.disabled = !isConnected;
+      fileInput.disabled = !isConnected;
+      if (isConnected) {
+        setStatus('connected', 'متصل');
+        connectedPeerLabel.textContent = `متصل مع ${peerId}`;
+        connectedPeerLabel.className = 'text-[11px] text-emerald-300 font-bold';
+        disconnectBtn.classList.remove('hidden');
+        chatLockBadge.textContent = 'متصل ومفعّل';
+        chatLockBadge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/35';
+        dropzoneHint.textContent = 'جاهز للإرسال المباشر';
+      } else {
+        setStatus(peer && !peer.disconnected ? 'ready' : 'offline', peer && !peer.disconnected ? 'جاهز للربط' : 'غير متصل');
+        connectedPeerLabel.textContent = 'غير مرتبط بعد';
+        connectedPeerLabel.className = 'text-[11px] text-purple-300/90 font-semibold';
+        disconnectBtn.classList.add('hidden');
+        chatLockBadge.textContent = 'بانتظار الاتصال';
+        chatLockBadge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-white/5 text-slate-400 border border-white/10';
+        dropzoneHint.textContent = 'اتصل بصديق أولاً لتفعيل الإرسال';
+      }
+    }
+
+    function addMessage(text, kind = 'system') {
+      const wrap = document.createElement('div');
+      if (kind === 'system') {
+        wrap.className = 'msg-system self-center text-center text-[11px] sm:text-xs px-3.5 py-1.5 rounded-2xl max-w-[92%]';
+        wrap.textContent = text;
+      } else {
+        wrap.className = `flex flex-col max-w-[85%] ${kind === 'sent' ? 'self-start items-start' : 'self-end items-end'}`;
+        const bubble = document.createElement('div');
+        bubble.className = `px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed break-words ${kind === 'sent' ? 'msg-sent text-cyan-50 rounded-tr-sm' : 'msg-received text-purple-50 rounded-tl-sm'}`;
+        bubble.textContent = text;
+        const meta = document.createElement('span');
+        meta.className = 'text-[10px] text-slate-500 mt-1 px-1';
+        meta.textContent = `${kind === 'sent' ? 'أنت' : 'صديقك'} • ${getTime()}`;
+        wrap.appendChild(bubble);
+        wrap.appendChild(meta);
+      }
+      chatMessages.appendChild(wrap);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function initPeer() {
+      myId = generateShortId();
+      peer = new Peer(myId, {
+        debug: 1,
+        config: {
+          iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' }
+          ]
+        }
+      });
+
+      peer.on('open', (id) => {
+        myPeerIdEl.textContent = id;
+        setStatus('ready', 'جاهز للربط');
+        checkUrlInvite();
+      });
+
+      peer.on('connection', (incomingConn) => {
+        if (conn && conn.open) { incomingConn.close(); return; }
+        setupConnection(incomingConn);
+      });
+
+      peer.on('error', (err) => {
+        console.error(err);
+        if (err.type === 'unavailable-id') initPeer();
+        else showToast('حدث خطأ في الاتصال: تأكد من الكود أو الشبكة', 'error');
+      });
+
+      peer.on('disconnected', () => setStatus('offline', 'غير متصل'));
+    }
+
+    function setupConnection(connection) {
+      conn = connection;
+      conn.on('open', () => {
+        setConnectedUI(true, conn.peer);
+        addMessage(`تم الاتصال بنجاح مع ${conn.peer}`, 'system');
+        showToast('تم الاتصال بنجاح! يمكنك الشات وإرسال الملفات', 'success');
+      });
+      conn.on('data', (data) => handleIncomingData(data));
+      conn.on('close', () => {
+        addMessage('تم قطع الاتصال بين الطرفين.', 'system');
+        showToast('انقطع الاتصال', 'info');
+        conn = null;
+        setConnectedUI(false);
+      });
+      conn.on('error', () => showToast('خطأ أثناء نقل البيانات', 'error'));
+    }
+
+    function handleIncomingData(data) {
+      if (data.type === 'chat') {
+        addMessage(data.text, 'received');
+      } else if (data.type === 'file-meta') {
+        incomingFileMeta = data;
+        incomingBuffers = [];
+        receivedBytes = 0;
+        showProgress(`جاري استقبال: ${data.name}`, 0);
+      } else if (data.type === 'file-chunk') {
+        if (!incomingFileMeta) return;
+        incomingBuffers.push(data.chunk);
+        receivedBytes += data.chunk.byteLength;
+        const pct = Math.min(100, Math.round((receivedBytes / incomingFileMeta.size) * 100));
+        showProgress(`جاري استقبال: ${incomingFileMeta.name}`, pct);
+        if (receivedBytes >= incomingFileMeta.size) {
+          const blob = new Blob(incomingBuffers, { type: incomingFileMeta.mime || 'application/octet-stream' });
+          const sizeOk = blob.size === incomingFileMeta.size;
+          addReceivedFileCard(incomingFileMeta.name, blob, incomingFileMeta.size, sizeOk);
+          addMessage(`تم استلام ملف: ${incomingFileMeta.name} (${formatBytes(blob.size)})`, 'system');
+          showToast('اكتمل استلام الملف! اضغط "حفظ الملف"', 'success');
+          incomingFileMeta = null;
+          incomingBuffers = [];
+          receivedBytes = 0;
+          setTimeout(() => progressWrapper.classList.add('hidden'), 1200);
+        }
+      }
+    }
+
+    function showProgress(label, percent) {
+      progressWrapper.classList.remove('hidden');
+      progressLabel.textContent = label;
+      progressPercent.textContent = `${percent}%`;
+      progressBar.style.width = `${percent}%`;
+    }
+
+    function addReceivedFileCard(name, blob, expectedSize, sizeOk) {
+      if (filesEmpty) filesEmpty.classList.add('hidden');
+      const url = URL.createObjectURL(blob);
+      const card = document.createElement('div');
+      card.className = 'rounded-2xl p-3 bg-white/[0.04] border border-cyan-400/25 flex items-center justify-between gap-3';
+      const info = document.createElement('div');
+      info.className = 'min-w-0 flex-1';
+      info.innerHTML = `
+        <p class="text-xs sm:text-sm font-bold text-white truncate">${name}</p>
+        <p class="text-[11px] mt-0.5 ${sizeOk ? 'text-emerald-300' : 'text-amber-300'}">
+          ${formatBytes(blob.size)} • ${sizeOk ? 'تم التحقق من اكتمال الحجم' : 'تحذير: الحجم مختلف'}
+        </p>
+      `;
+      const saveBtn = document.createElement('a');
+      saveBtn.href = url;
+      saveBtn.download = name;
+      saveBtn.className = 'btn-neon px-3.5 py-2 rounded-xl text-xs font-extrabold shrink-0 cursor-pointer';
+      saveBtn.textContent = 'حفظ الملف';
+      card.appendChild(info);
+      card.appendChild(saveBtn);
+      filesList.prepend(card);
+    }
+
+    function sendFile(file) {
+      if (!conn || !conn.open) { showToast('يجب الاتصال بصديق أولاً', 'error'); return; }
+      conn.send({ type: 'file-meta', name: file.name, size: file.size, mime: file.type });
+      let offset = 0;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (!conn || !conn.open) return;
+        conn.send({ type: 'file-chunk', chunk: e.target.result });
+        offset += e.target.result.byteLength;
+        const pct = Math.min(100, Math.round((offset / file.size) * 100));
+        showProgress(`جاري إرسال: ${file.name}`, pct);
+        if (offset < file.size) readSlice(offset);
+        else {
+          addMessage(`تم إرسال ملف: ${file.name} (${formatBytes(file.size)})`, 'system');
+          showToast('تم إرسال الملف بنجاح', 'success');
+          setTimeout(() => progressWrapper.classList.add('hidden'), 1200);
+        }
+      };
+      const readSlice = (o) => { reader.readAsArrayBuffer(file.slice(o, o + CHUNK_SIZE)); };
+      readSlice(0);
+    }
+
+    function sendChat() {
+      const text = chatInput.value.trim();
+      if (!text || !conn || !conn.open) return;
+      conn.send({ type: 'chat', text });
+      addMessage(text, 'sent');
+      chatInput.value = '';
+    }
+
+    function checkUrlInvite() {
+      const params = new URLSearchParams(window.location.search);
+      const targetId = params.get('connect');
+      if (targetId) {
+        remotePeerInput.value = targetId.trim().toUpperCase();
+        showToast(`تم تجهيز كود الدعوة: ${remotePeerInput.value}`, 'info');
+      }
+    }
+
+    copyIdBtn.addEventListener('click', () => { if (myId) copyText(myId, 'تم نسخ الكود بنجاح'); });
+    copyInviteBtn.addEventListener('click', () => {
+      if (!myId) return;
+      const inviteUrl = `${window.location.origin + window.location.pathname}?connect=${myId}`;
+      copyText(inviteUrl, 'تم نسخ رابط الدعوة');
+    });
+
+    connectBtn.addEventListener('click', () => {
+      const targetId = remotePeerInput.value.trim().toUpperCase();
+      if (!targetId) { showToast('اكتب كود صديقك أولاً', 'error'); return; }
+      if (targetId === myId) { showToast('لا يمكنك الاتصال بنفسك', 'error'); return; }
+      if (!peer || peer.disconnected) { showToast('انتظر حتى يصبح الاتصال جاهزاً', 'error'); return; }
+      showToast(`جاري الاتصال بـ ${targetId}...`, 'info');
+      setupConnection(peer.connect(targetId, { reliable: true }));
+    });
+
+    disconnectBtn.addEventListener('click', () => { if (conn) conn.close(); });
+    sendChatBtn.addEventListener('click', sendChat);
+    chatInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendChat(); });
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) sendFile(file);
+      fileInput.value = '';
+    });
+
+    ['dragenter', 'dragover'].forEach(ev => {
+      dropzone.addEventListener(ev, (e) => { e.preventDefault(); if (!fileInput.disabled) dropzone.classList.add('dropzone-active'); });
+    });
+    ['dragleave', 'drop'].forEach(ev => {
+      dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove('dropzone-active'); });
+    });
+    dropzone.addEventListener('drop', (e) => {
+      if (fileInput.disabled) return;
+      const file = e.dataTransfer.files[0];
+      if (file) sendFile(file);
+    });
+
+    window.addEventListener('load', initPeer);
+  </script>
+</body>
+</html>

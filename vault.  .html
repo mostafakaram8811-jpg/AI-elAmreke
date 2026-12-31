@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>elAmreke Vault — الخزنة الذهبية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080a10;
+      --bg-grad:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(229, 193, 88, 0.18), transparent 65%),
+        radial-gradient(circle at 12% 90%, rgba(180, 83, 9, 0.14), transparent 45%),
+        #080a10;
+      --panel: rgba(17, 20, 32, 0.94);
+      --panel-2: rgba(26, 30, 46, 0.92);
+      --border: rgba(229, 193, 88, 0.18);
+      --border-strong: rgba(229, 193, 88, 0.42);
+      --gold: #e5c158;
+      --gold-2: #d97706;
+      --gold-grad: linear-gradient(135deg, #f3d678, #d97706);
+      --text: #f8fafc;
+      --muted: #9ca3af;
+      --green: #10b981;
+      --danger: #ef4444;
+      --code-bg: #05060a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg-grad);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      height: 64px;
+      padding: 0 20px;
+      background: rgba(10, 12, 18, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 16px; }
+    .logo {
+      width: 36px; height: 36px; border-radius: 12px;
+      background: var(--gold-grad); color: #080a10;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 16px;
+      box-shadow: 0 6px 20px rgba(229, 193, 88, 0.25);
+    }
+
+    .nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .btn:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-1px); }
+    .btn.gold { background: var(--gold-grad); color: #080a10; border: none; }
+    .btn.gold:hover { color: #080a10; opacity: 0.94; }
+    .btn.danger { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+    .btn.ok { color: var(--green); border-color: rgba(16, 185, 129, 0.4); }
+
+    .wrap {
+      max-width: 1220px;
+      width: 100%;
+      margin: 18px auto;
+      padding: 0 14px 28px;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dropzone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 16px;
+      padding: 18px 14px;
+      text-align: center;
+      background: rgba(229, 193, 88, 0.05);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .dropzone:hover, .dropzone.drag { background: rgba(229, 193, 88, 0.12); border-color: var(--gold); }
+    .dropzone strong { color: var(--gold); font-size: 13px; display: block; }
+    .dropzone span { color: var(--muted); font-size: 11.5px; }
+
+    .search-input, .name-input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      background: var(--code-bg);
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      outline: none;
+    }
+    .search-input:focus, .name-input:focus { border-color: var(--gold); }
+
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 520px;
+      overflow-y: auto;
+    }
+
+    .file-item {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      border-radius: 14px;
+      padding: 11px 12px;
+      cursor: pointer;
+      transition: 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .file-item:hover { border-color: var(--gold); }
+    .file-item.active {
+      border-color: var(--gold);
+      background: linear-gradient(135deg, rgba(229, 193, 88, 0.16), rgba(217, 119, 6, 0.08));
+    }
+    .file-name { font-weight: 800; font-size: 13.5px; color: var(--text); word-break: break-all; }
+    .file-meta { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; }
+
+    .editor-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .editor-bar .name-input { flex: 1; min-width: 190px; font-family: 'JetBrains Mono', monospace; direction: ltr; text-align: left; }
+
+    textarea#codeEditor {
+      width: 100%;
+      flex: 1;
+      min-height: 360px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--code-bg);
+      color: #f3f4f6;
+      padding: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.65;
+      direction: ltr;
+      text-align: left;
+      resize: vertical;
+      outline: none;
+    }
+    textarea#codeEditor:focus { border-color: var(--gold); }
+
+    .preview-box {
+      display: none;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .preview-box.open { display: block; }
+    .preview-head {
+      background: #111420;
+      color: var(--gold);
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    iframe#previewFrame {
+      width: 100%;
+      height: 320px;
+      border: none;
+      background: #ffffff;
+      display: block;
+    }
+
+    .status-line {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .status-line .ok { color: var(--green); font-weight: 800; }
+
+    @media (max-width: 900px) {
+      .wrap { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">✦</div>
+      <span>elAmreke Vault — الخزنة الذهبية</span>
+    </div>
+    <div class="nav">
+      <a class="btn" href="index.html">الرئيسية</a>
+      <a class="btn" href="ai.html">الذكاء الاصطناعي</a>
+      <a class="btn" href="transfer.html">نقل الملفات</a>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <!-- Sidebar: Files & Upload -->
+    <aside class="card">
+      <div class="card-title">
+        <span>ملفات الخزنة</span>
+        <span id="fileCount" style="font-size:12px;color:var(--muted);">0</span>
+      </div>
+
+      <label class="dropzone" id="dropzone" for="fileInput">
+        <strong>إضافة ملف من الجهاز</strong>
+        <span>اسحب الملف هنا أو اضغط لاختياره (HTML, JS, CSS, JSON, TXT, PY...)</span>
+      </label>
+      <input type="file" id="fileInput" multiple style="display:none" />
+
+      <input type="text" class="search-input" id="searchInput" placeholder="ابحث باسم الملف..." />
+
+      <div class="file-list" id="fileList"></div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;">
+        <button type="button" class="btn gold" id="newFileBtn" style="flex:1;justify-content:center;">+ ملف جديد</button>
+        <button type="button" class="btn danger" id="clearAllBtn">مسح الكل</button>
+      </div>
+    </aside>
+
+    <!-- Main Editor -->
+    <main class="card">
+      <div class="card-title">
+        <span>محرر الخزنة والتعديل</span>
+        <span id="dirtyBadge" style="font-size:12px;color:var(--muted);">جاهز</span>
+      </div>
+
+      <div class="editor-bar">
+        <input type="text" class="name-input" id="fileNameInput" placeholder="اسم الملف (مثال: app.js أو page.html)" />
+        <button type="button" class="btn gold" id="saveBtn">حفظ في الخزنة</button>
+        <button type="button" class="btn ok" id="downloadBtn">تنزيل الملف</button>
+        <button type="button" class="btn" id="previewBtn">معاينة HTML</button>
+        <a class="btn" id="sendTransferBtn" href="transfer.html">إرسال للنقل</a>
+        <button type="button" class="btn danger" id="deleteBtn">حذف</button>
+      </div>
+
+      <textarea id="codeEditor" placeholder="اكتب الكود هنا، أو اختر ملفاً من الخزنة للتعديل، أو ارفع ملفاً من جهازك..."></textarea>
+
+      <div class="preview-box" id="previewBox">
+        <div class="preview-head">
+          <span>معاينة مباشرة للكود</span>
+          <button type="button" class="btn" id="closePreviewBtn" style="padding:3px 10px;font-size:11px;">إغلاق</button>
+        </div>
+        <iframe id="previewFrame" sandbox="allow-scripts"></iframe>
+      </div>
+
+      <div class="status-line">
+        <span id="statusText">الحفظ يتم محلياً في المتصفح</span>
+        <span id="charCount">0 حرف</span>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "elAmreke_vault_files_v1";
+      const el = id => document.getElementById(id);
+
+      let files = [];
+      let activeIndex = -1;
+      let isDirty = false;
+
+      function load() {
+        try { files = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+        catch (_) { files = []; }
+        if (!Array.isArray(files)) files = [];
+      }
+
+      function persist() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(files));
+      }
+
+      function setStatus(msg, ok = false) {
+        const s = el("statusText");
+        s.textContent = msg;
+        s.className = ok ? "ok" : "";
+      }
+
+      function updateCharCount() {
+        el("charCount").textContent = (el("codeEditor").value || "").length + " حرف";
+      }
+
+      function setDirty(v) {
+        isDirty = v;
+        el("dirtyBadge").textContent = v ? "تعديلات غير محفوظة" : "محفوظ";
+        el("dirtyBadge").style.color = v ? "var(--gold)" : "var(--green)";
+      }
+
+      function syncTransferLink() {
+        const name = (el("fileNameInput").value || "").trim();
+        el("sendTransferBtn").href = name ? ("transfer.html?file=" + encodeURIComponent(name)) : "transfer.html";
+      }
+
+      function renderList() {
+        const q = (el("searchInput").value || "").trim().toLowerCase();
+        const list = el("fileList");
+        list.innerHTML = "";
+
+        const filtered = files
+          .map((f, idx) => ({ f, idx }))
+          .filter(({ f }) => !q || String(f.name || "").toLowerCase().includes(q));
+
+        el("fileCount").textContent = String(files.length);
+
+        if (!filtered.length) {
+          list.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:10px;">لا توجد ملفات مطابقة.</div>';
+          return;
+        }
+
+        filtered.forEach(({ f, idx }) => {
+          const div = document.createElement("div");
+          div.className = "file-item" + (idx === activeIndex ? " active" : "");
+          div.innerHTML = `
+            <div class="file-name">${escapeHtml(f.name || "untitled.txt")}</div>
+            <div class="file-meta">
+              <span>${(f.content || "").length} حرف</span>
+              <span>${escapeHtml(f.date || "")}</span>
+            </div>`;
+          div.onclick = () => selectFile(idx);
+          list.appendChild(div);
+        });
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[c]));
+      }
+
+      function selectFile(idx) {
+        if (idx < 0 || idx >= files.length) return;
+        activeIndex = idx;
+        const f = files[idx];
+        el("fileNameInput").value = f.name || "";
+        el("codeEditor").value = f.content || "";
+        updateCharCount();
+        setDirty(false);
+        syncTransferLink();
+        renderList();
+        setStatus("تم فتح الملف: " + f.name, true);
+      }
+
+      function saveCurrent() {
+        let name = (el("fileNameInput").value || "").trim();
+        if (!name) {
+          name = "code-" + (files.length + 1) + ".html";
+          el("fileNameInput").value = name;
+        }
+        const content = el("codeEditor").value || "";
+        const record = {
+          name,
+          size: new Blob([content]).size,
+          date: new Date().toLocaleString("ar-EG"),
+          content
+        };
+
+        if (activeIndex >= 0 && activeIndex < files.length) {
+          files[activeIndex] = record;
+        } else {
+          const existingIdx = files.findIndex(x => x.name === name);
+          if (existingIdx >= 0) {
+            files[existingIdx] = record;
+            activeIndex = existingIdx;
+          } else {
+            files.unshift(record);
+            activeIndex = 0;
+          }
+        }
+
+        persist();
+        setDirty(false);
+        syncTransferLink();
+        renderList();
+        setStatus("تم حفظ «" + name + "» في الخزنة", true);
+      }
+
+      function downloadCurrent() {
+        const name = (el("fileNameInput").value || "code.txt").trim();
+        const content = el("codeEditor").value || "";
+        const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1200);
+        setStatus("تم تنزيل " + name, true);
+      }
+
+      function deleteCurrent() {
+        if (activeIndex < 0 || activeIndex >= files.length) return;
+        const removed = files[activeIndex].name;
+        files.splice(activeIndex, 1);
+        persist();
+        activeIndex = files.length ? 0 : -1;
+        if (activeIndex >= 0) {
+          selectFile(activeIndex);
+        } else {
+          el("fileNameInput").value = "";
+          el("codeEditor").value = "";
+          updateCharCount();
+          renderList();
+        }
+        setStatus("تم حذف «" + removed + "»");
+      }
+
+      async function ingestFiles(fileList) {
+        const arr = Array.from(fileList || []);
+        if (!arr.length) return;
+        for (const f of arr) {
+          const content = await f.text();
+          const record = {
+            name: f.name,
+            size: f.size,
+            date: new Date().toLocaleString("ar-EG"),
+            content
+          };
+          const idx = files.findIndex(x => x.name === f.name);
+          if (idx >= 0) files[idx] = record;
+          else files.unshift(record);
+        }
+        persist();
+        activeIndex = 0;
+        selectFile(0);
+        setStatus("تمت إضافة " + arr.length + " ملف إلى الخزنة", true);
+      }
+
+      // Events
+      el("newFileBtn").onclick = () => {
+        activeIndex = -1;
+        el("fileNameInput").value = "new-script.html";
+        el("codeEditor").value = "";
+        updateCharCount();
+        setDirty(true);
+        syncTransferLink();
+        renderList();
+        el("fileNameInput").focus();
+      };
+
+      el("saveBtn").onclick = saveCurrent;
+      el("downloadBtn").onclick = downloadCurrent;
+      el("deleteBtn").onclick = deleteCurrent;
+
+      el("clearAllBtn").onclick = () => {
+        files = [];
+        activeIndex = -1;
+        persist();
+        el("fileNameInput").value = "";
+        el("codeEditor").value = "";
+        updateCharCount();
+        renderList();
+        setStatus("تم تفريغ الخزنة");
+      };
+
+      el("searchInput").oninput = renderList;
+      el("fileNameInput").oninput = () => { setDirty(true); syncTransferLink(); };
+      el("codeEditor").oninput = () => { setDirty(true); updateCharCount(); };
+
+      el("fileInput").addEventListener("change", async e => {
+        await ingestFiles(e.target.files);
+        e.target.value = "";
+      });
+
+      const dz = el("dropzone");
+      dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("drag"); });
+      dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
+      dz.addEventListener("drop", async e => {
+        e.preventDefault();
+        dz.classList.remove("drag");
+        await ingestFiles(e.dataTransfer.files);
+      });
+
+      el("previewBtn").onclick = () => {
+        const box = el("previewBox");
+        box.classList.add("open");
+        el("previewFrame").srcdoc = el("codeEditor").value || "<h3>لا يوجد محتوى</h3>";
+      };
+      el("closePreviewBtn").onclick = () => el("previewBox").classList.remove("open");
+
+      // Init
+      load();
+      if (files.length) selectFile(0);
+      else renderList();
+    })();
+  </script>
+</body>
+</html>
